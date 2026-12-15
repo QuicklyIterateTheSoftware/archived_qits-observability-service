@@ -44,7 +44,7 @@
          it. `domain` is internal and never published; `service` builds it from source (-am). -->
     <groupId>eu.wohlben.qits</groupId>
     <artifactId>qits-observability</artifactId>
-    <version>2026.1215.103544</version>
+    <version>2026.1215.175407</version>
     <packaging>pom</packaging>
     <name>qits-observability</name>
 
