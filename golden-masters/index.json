@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "provider": "qits-observability",
+  "publishesRecorded": true,
   "states": [
     {
       "name": "an empty telemetry buffer",

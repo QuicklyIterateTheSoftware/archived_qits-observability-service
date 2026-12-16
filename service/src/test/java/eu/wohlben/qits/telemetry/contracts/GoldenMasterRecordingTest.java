@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
+import eu.wohlben.qits.eventstream.contracts.PublishedEvents;
 import eu.wohlben.qits.telemetry.api.OtelReceiverResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -68,6 +69,14 @@ import org.junit.jupiter.api.Test;
  * committed {@code .json} no interaction produces any more. {@code -Dgolden.update=true} (or {@code
  * QITS_GOLDEN_UPDATE=true}) rewrites instead, and deletes such stale files; see {@link
  * GoldenFiles}.
+ *
+ * <p><b>Each operation's entry names the events its request published</b> (qits-3410): {@code
+ * "publishes"}, the sorted distinct {@code QitsEvent.name()}s {@link PublishedEvents} saw between
+ * the state being set up and the response being read, so nothing the state does counts. Written
+ * only where the list is not empty; {@code "publishesRecorded": true} at the top says the index
+ * carries the key at all. The shipped announcers are the ones in the suite, and the bus, dark in
+ * {@code %test}, tells its observers before the enabled check. {@link #OFF_REQUEST_THREAD} are
+ * never named.
  */
 @QuarkusTest
 @TestSecurity(user = "operator", roles = "qits:admin")
@@ -276,6 +285,21 @@ class GoldenMasterRecordingTest {
   @Inject ProviderStates states;
   @Inject ContractClock clock;
 
+  /** The bus's test observer: which events one recorded request published (qits-3410). */
+  @Inject PublishedEvents published;
+
+  /**
+   * The events no {@code publishes} names, because no request publishes them on its own thread:
+   * every event this service publishes is announced off the request. {@code ErrorIssueOpened} and
+   * {@code ErrorIssueRegressed} go out when the error-issue flush commits, which the {@code
+   * error-issue-flush} scheduler runs (an ingest only folds into the pending window); {@code
+   * RuleStateChanged} when a rule changes state, which the {@code metric-rule-evaluate} scheduler
+   * and the {@code SoftwareRelease} bus listener do. Were a scheduler to tick inside a window, it
+   * would name its event against whatever request happened to be in flight.
+   */
+  static final Set<String> OFF_REQUEST_THREAD =
+      Set.of("ErrorIssueOpened", "ErrorIssueRegressed", "RuleStateChanged");
+
   @TestHTTPResource("/")
   URL base;
 
@@ -306,7 +330,17 @@ class GoldenMasterRecordingTest {
       }
       Map<String, String> params = states.params(interaction.state());
       Set<String> instants = new LinkedHashSet<>();
-      JsonNode body = freeze(call(interaction, params), "$", instants);
+      // The window is this one request: opened after the state is set up, so nothing it published
+      // counts, and closed once the answer is read.
+      JsonNode answer;
+      List<String> publishes;
+      published.start();
+      try {
+        answer = call(interaction, params);
+      } finally {
+        publishes = published.stop();
+      }
+      JsonNode body = freeze(answer, "$", instants);
       String slug = ProviderStates.slug(interaction.state());
       String file = slug + "/" + interaction.operationId() + ".json";
 
@@ -357,6 +391,7 @@ class GoldenMasterRecordingTest {
       instants.forEach(instantPaths::add);
       frozen.putArray("strings");
       frozen.putNull("listFilteredTo");
+      putPublishes(operation, publishes);
       if (indexOperations
               .computeIfAbsent(slug, k -> new TreeMap<>())
               .put(interaction.operationId(), operation)
@@ -371,6 +406,7 @@ class GoldenMasterRecordingTest {
     ObjectNode index = JsonNodeFactory.instance.objectNode();
     index.put("formatVersion", FORMAT_VERSION);
     index.put("provider", PROVIDER);
+    index.put("publishesRecorded", true);
     ArrayNode stateArray = index.putArray("states");
     indexStates.forEach(
         (slug, state) -> {
@@ -397,6 +433,20 @@ class GoldenMasterRecordingTest {
 
     if (!failures.isEmpty()) {
       throw new AssertionError(String.join("\n\n", failures));
+    }
+  }
+
+  /**
+   * An operation's {@code publishes}: the sorted distinct event names its request published, less
+   * {@link #OFF_REQUEST_THREAD}, and no key at all when that leaves none. Package-private for
+   * {@link GoldenMasterPublishesTest}.
+   */
+  static void putPublishes(ObjectNode operation, List<String> publishes) {
+    List<String> names =
+        new TreeSet<>(publishes).stream().filter(n -> !OFF_REQUEST_THREAD.contains(n)).toList();
+    if (!names.isEmpty()) {
+      ArrayNode array = operation.putArray("publishes");
+      names.forEach(array::add);
     }
   }
 
