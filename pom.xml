@@ -133,7 +133,7 @@
         <!-- qits-projects-goservice's recordings (qits-3215): the issue a CRIT metric rule files,
              comments on and resolves, pacted by contracts/ProjectsConsumerPactTest. The pin
              qits-deployments carries. -->
-        <qits.projects-goservice-golden-masters.version>2026.1217.113821</qits.projects-goservice-golden-masters.version>
+        <qits.projects-goservice-golden-masters.version>2026.1217.124034</qits.projects-goservice-golden-masters.version>
         <!-- THE PROVIDER HALF (ticket qits-1163): the first published
              `eu.wohlben.qits:<consumer>-pacts-qits-observability-service` jar,
              `pacts/qits-system-runner-daemon_qits-runner-javalib_qits-observability-service.json`
