@@ -31,5 +31,5 @@ contracts:
     qits-idp-service: { packages: [maven] }
     # qits-3215: the work ISSUE a CRIT metric rule files, comments on and resolves
     # (contracts/ProjectsConsumerPactTest).
-    qits-projects-service: { packages: [maven] }
+    qits-projects-goservice: { packages: [maven] }
 userflows: qits-observability

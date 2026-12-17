@@ -370,7 +370,7 @@ committed, to every `control/RuleTransitionListener` bean (`onTransitions`), thr
   qits-deployments dials it; `%dev`/`%test` keep the wire alias. `qits.observability.projects.enabled`
   is off in `%dev` and `%test`: then there is no desk and no issue is filed or resolved — a
   supported configuration; the rules and the events are unaffected. `contracts/ProjectsConsumerPactTest`
-  writes `pacts/qits-observability-service_qits-projects-service.json` (create, comment, resolve),
+  writes `pacts/qits-observability-service_qits-projects-goservice.json` (create, comment, resolve),
   declared in `.config/qits/release.yml`, from qits-projects' recordings at the version
   qits-deployments pins. Two of those recordings are not the rules' own — the only ISSUE create
   recorded is qits-deployments' held-deploy issue, which carries a `relatedTo` the rules never send,

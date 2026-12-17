@@ -15,7 +15,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * This service's pact with qits-projects-service (ticket qits-3215): the work ISSUE a CRIT metric
+ * This service's pact with qits-projects-goservice (ticket qits-3215): the work ISSUE a CRIT metric
  * rule files ({@code createWork}), the comment it gets on leaving CRIT ({@code addWorkComment}) and
  * its one-line resolve ({@code setWorkStatus}), made by {@code projectshost/HttpRuleIssueDesk}
  * through {@link ProjectsIssueDoors} on {@code control/RuleIssueReconciler}'s pass.
@@ -34,7 +34,7 @@ class ProjectsConsumerPactTest {
 
   static final String CONSUMER = "qits-observability-service";
 
-  static final GoldenMasters PROJECTS = GoldenMasters.of("qits-projects-service", "qits-projects");
+  static final GoldenMasters PROJECTS = GoldenMasters.of("qits-projects-goservice", "qits-projects");
 
   static final Trigger PASS = Trigger.schedule("the metric rule issue pass");
 
@@ -106,7 +106,7 @@ class ProjectsConsumerPactTest {
     PACT.assertEveryInteractionCarriesBothReferences();
   }
 
-  /** {@code pacts/qits-observability-service_qits-projects-service.json}. */
+  /** {@code pacts/qits-observability-service_qits-projects-goservice.json}. */
   @Test
   void theCommittedPactIsWhatTheRowsWrite() {
     PACT.compareOrWritePactFile();

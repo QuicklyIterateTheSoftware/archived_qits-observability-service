@@ -12,11 +12,11 @@ import java.time.Duration;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * {@link RuleIssueDesk} over qits-projects-service (ticket qits-3215): {@link ProjectsIssueDoors} at
+ * {@link RuleIssueDesk} over qits-projects-goservice (ticket qits-3215): {@link ProjectsIssueDoors} at
  * {@code qits.observability.projects.url}, under this service's own {@code qits} client bearer
  * ({@link ServiceBearer}, {@code qits:system}), through a JDK {@link HttpClient} wrapped by {@link
  * QitsHttpClients} so the call is traced and names its caller. Pacted in {@code
- * pacts/qits-observability-service_qits-projects-service.json}.
+ * pacts/qits-observability-service_qits-projects-goservice.json}.
  *
  * <p>Present only with {@code qits.observability.projects.enabled=true} (the shipped default);
  * {@code %dev} and {@code %test} switch it off, which is the port's documented absent
