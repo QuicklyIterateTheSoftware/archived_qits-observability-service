@@ -17,6 +17,10 @@
 # decommission plus a new application rather than a rename. Changing the value later is exactly that
 # decommission, so it does not change again.
 application: qits-observability
+# Yield `observability` host to qits-observability-goservice during cutover (qits-4041).
+# Legacy Java stays reachable at http://dev-qits-observability:8080 for the toggle-gated proxy
+# (observability-go=false) and instant rollback until cutover is proven.
+host: observability-java
 
 # THE MEMORY CEILING (qits-2986). The swarm service's --limit-memory; the native image sizes
 # its maximum heap at 80% of it, so it bounds heap and RSS together. Sized from the old
